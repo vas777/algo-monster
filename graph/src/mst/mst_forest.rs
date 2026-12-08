@@ -31,7 +31,46 @@
 // Explanation:
 // We can erect fencing between trees for the following pairs, 1 and 2, 2 and 4, 3 and 5. With this every tree is connected by a fence and we have used 6 metres of fencing.
 
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+// # Prim's algorithm
 fn mst_forest(trees: i32, pairs: Vec<Vec<i32>>) -> i32 {
-    // WRITE YOUR BRILLIANT CODE HERE
-    0
+    
+    let mut priority = BinaryHeap::<Reverse<(i32, i32, i32)>>::new();
+    let mut visited = vec![false; (trees + 1) as usize];
+    let mut graph = vec![Vec::<(i32, i32, i32)>::new(); (trees + 1) as usize];
+
+    for p in pairs {
+        // (weight, a, b)
+        graph[p[0] as usize].push((p[2], p[0], p[1]));
+        graph[p[1] as usize].push((p[2], p[1], p[0]));
+    }
+
+    visited[1] = true;
+    let mut visited_total = 1;
+    let mut total_fence_len = 0;
+
+    
+    for neighbors in graph[1].clone() {
+        // (weight, a, b)
+        priority.push(Reverse((neighbors.0, neighbors.1, neighbors.2)));
+    }
+
+    while !priority.is_empty() {
+        if let Some(c_node) = priority.pop() {
+            let points_to_node = c_node.0.2;
+            let len_to_node = c_node.0.0;
+            if !visited[points_to_node as usize] {
+                visited[points_to_node as usize] = true;
+                visited_total += 1;
+                total_fence_len += len_to_node;
+                for neighbors in graph[points_to_node as usize].clone() {
+                    priority.push(Reverse((neighbors.0, neighbors.1, neighbors.2)));
+                }
+            }
+        }
+    }
+
+    total_fence_len
 }
