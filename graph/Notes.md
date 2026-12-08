@@ -78,11 +78,10 @@ it is guarantee that we have MST. Or terminate if we don't have anymore edges to
 
 
 # Prim's algorithm
-TODO: correct
+
 It works with weighted undirected graph and creates MST.
 
 1. Chose arbitrary nodes from the input graph. This will be a starting node.
-2. Treat this node as a tree.
-3. Add all it neighbors to priority queue. PQ will sort in ascending order all edges (u,v, weight)
-3. Pop edge and if it was not visited before add it to the MST.
-5. Iterate until PQ by poping edges until it is empty or MST has node-1 edges.
+2. Add all its neighboring edges to priority queue. ( PQ sorts them in ascending order by weight (weight,u,v). )
+3. Pop edge and if it points to not visited before node add this node to the MST and add edges of newly add node to PQ.
+4. Iterate until PQ until it is empty or MST has node-1 edges.
