@@ -36,37 +36,40 @@ use std::collections::BinaryHeap;
 
 // # Prim's algorithm
 fn mst_forest(trees: i32, pairs: Vec<Vec<i32>>) -> i32 {
-    
-    let mut priority = BinaryHeap::<Reverse<(i32, i32, i32)>>::new();
+    let mut priority = BinaryHeap::<Reverse<(i32, i32)>>::new();
     let mut visited = vec![false; (trees + 1) as usize];
-    let mut graph = vec![Vec::<(i32, i32, i32)>::new(); (trees + 1) as usize];
-
-    for p in pairs {
-        // (weight, a, b)
-        graph[p[0] as usize].push((p[2], p[0], p[1]));
-        graph[p[1] as usize].push((p[2], p[1], p[0]));
-    }
-
-    visited[1] = true;
-    let mut visited_total = 1;
+    let mut graph = vec![Vec::<(i32, i32)>::new(); (trees + 1) as usize];
     let mut total_fence_len = 0;
 
-    
-    for neighbors in graph[1].clone() {
-        // (weight, a, b)
-        priority.push(Reverse((neighbors.0, neighbors.1, neighbors.2)));
+    for p in pairs {
+        // a -> (weight, b), (weight, c) ...
+        graph[p[0] as usize].push((p[2], p[1]));
+        graph[p[1] as usize].push((p[2], p[0]));
     }
 
-    while !priority.is_empty() {
-        if let Some(c_node) = priority.pop() {
-            let points_to_node = c_node.0.2;
-            let len_to_node = c_node.0.0;
-            if !visited[points_to_node as usize] {
-                visited[points_to_node as usize] = true;
-                visited_total += 1;
-                total_fence_len += len_to_node;
-                for neighbors in graph[points_to_node as usize].clone() {
-                    priority.push(Reverse((neighbors.0, neighbors.1, neighbors.2)));
+    // iteration over all trees ensures that disjoint parts are visited
+    for start in 1..=trees {
+        if visited[start as usize] {
+            continue;
+        }
+
+        visited[start as usize] = true;
+
+        for neighbors in graph[start as usize].iter() {
+            // a -> (weight, b)
+            priority.push(Reverse((neighbors.0, neighbors.1)));
+        }
+
+        while !priority.is_empty() {
+            if let Some(c_node) = priority.pop() {
+                let points_to_node = c_node.0.1;
+                let len_to_node = c_node.0.0;
+                if !visited[points_to_node as usize] {
+                    visited[points_to_node as usize] = true;
+                    total_fence_len += len_to_node;
+                    for neighbors in graph[points_to_node as usize].iter() {
+                        priority.push(Reverse((neighbors.0, neighbors.1)));
+                    }
                 }
             }
         }
